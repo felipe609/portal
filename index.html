@@ -388,7 +388,7 @@
       { t: 'Reclamo en la Inspección del Trabajo', d: 'Antes de demandar se intenta un acuerdo con el empleador.' },
       { t: 'Demanda en el tribunal', d: 'Se presenta la demanda con los antecedentes del reclamo.' },
       { t: 'Resolución del juez', d: 'El juez resuelve sin audiencia: puede acoger la demanda, rechazarla o citar a una audiencia.' },
-      { t: 'Audiencia única', d: 'Solo si alguna de las partes reclama de la resolución. En ella se busca un acuerdo, se presentan las pruebas y se dicta la sentencia.', opc: true },
+      { t: 'Audiencia única', d: 'Se hace si el juez cita a ella o si alguna de las partes reclama de su resolución. En ella se busca un acuerdo, se presentan las pruebas y se dicta la sentencia.', opc: true },
       { t: 'Pago', d: 'Con la resolución firme, la sentencia o un acuerdo, se gestiona el pago.' }
     ] },
     general: { k: 'g', nombre: 'Procedimiento de aplicación general', corto: 'Aplicación general', nota: 'Tiene dos audiencias: una preparatoria y una de juicio.', pasos: PASOS_GENERAL },
@@ -421,6 +421,16 @@
     'Terminado':       { i: { g: 6, m: 5, x: 5 }, t: 'Causa terminada', d: 'Su causa está terminada. Gracias por confiar en nosotros. Si le queda alguna duda, escríbanos.' }
   };
   var ETAPA_NEUTRA = { i: null, t: 'Su causa está en curso', d: 'Pregunte en «Preguntas» y le contaremos en detalle en qué va su causa.' };
+  /* En el monitorio el juez puede citar directamente a la audiencia única, sin resolver antes.
+     Si la causa sigue en «Monitorio» y ya tiene esa audiencia fijada, la etapa es la audiencia. */
+  var ETAPA_MONITORIO_CITADA = { i: { g: 1, m: 3, x: 1 }, t: 'El tribunal citó a una audiencia única', d: 'Su demanda se tramita en un procedimiento breve, llamado monitorio. El juez citó a las partes a una audiencia única: en ella se busca un acuerdo, se presentan las pruebas y se dicta la sentencia. La fecha y si usted debe asistir aparecen en «Próxima audiencia».' };
+  function etapaDe(d) {
+    if (d.estado === 'Monitorio' && d.atipo === 'Única (monitorio)' && procedimiento(d) === 'monitorio') {
+      var p = partes(d.aud);
+      if (p && diasHasta(p) >= 0) return ETAPA_MONITORIO_CITADA;
+    }
+    return ETAPAS[d.estado] || ETAPA_NEUTRA;
+  }
 
   /* El procedimiento se reconoce por la letra del RIT; si todavía no hay RIT, por el estado o el tipo de audiencia. */
   function procedimiento(d) {
@@ -528,7 +538,7 @@
 
   /* ───────── pintar el portal ───────── */
   function pintaEtapa(d) {
-    var e = ETAPAS[d.estado] || ETAPA_NEUTRA, P = PROCS[procedimiento(d)];
+    var e = etapaDe(d), P = PROCS[procedimiento(d)];
     $('hola').textContent = 'Hola, ' + (nombrePila(d.nombre) || 'bienvenido');
     $('etapa-t').textContent = e.t;
     $('etapa-d').textContent = e.d;
