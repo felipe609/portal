@@ -14,9 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mi causa">
 <!-- Solo se permite hablar con Make (datos) y cargar el logo desde el sitio del estudio. Nada más sale de esta página. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://hook.us2.make.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://hook.us2.make.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/logo.png">
-<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest" id="manifiesto">
 
 <script>
   /* ───────── CONFIGURACIÓN DEL PORTAL ─────────
@@ -302,13 +303,18 @@
           <h2><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Datos de su causa</h2>
           <dl class="datos" id="datos"></dl>
         </div>
-        <div class="tarjeta">
+        <div class="tarjeta" id="c-instalar">
           <details>
             <summary><svg class="ico" aria-hidden="true"><use href="#i-tel"/></svg>Tener este portal como aplicación en su teléfono</summary>
+            <div id="inst-directo" hidden>
+              <p class="suave" style="margin-top:10px">Este teléfono permite instalarlo ahora mismo:</p>
+              <button type="button" class="btn borde ancho" id="b-instalar">Instalar en este teléfono</button>
+              <p class="suave" style="margin-top:14px">Si prefiere hacerlo a mano:</p>
+            </div>
             <p class="suave" style="margin-top:10px"><strong>iPhone:</strong></p>
             <ol class="suave"><li>Abra este enlace en Safari.</li><li>Toque el botón Compartir (el cuadrado con la flecha).</li><li>Elija «Agregar a inicio».</li></ol>
             <p class="suave" style="margin-top:10px"><strong>Android:</strong></p>
-            <ol class="suave"><li>Abra este enlace en Chrome.</li><li>Toque los tres puntos de arriba a la derecha.</li><li>Elija «Agregar a pantalla principal».</li></ol>
+            <ol class="suave"><li>Abra este enlace en Chrome.</li><li>Toque los tres puntos de arriba a la derecha.</li><li>Elija «Instalar aplicación» o «Agregar a pantalla principal».</li></ol>
             <p class="suave">Quedará un ícono en su teléfono y entrará directo a su causa.</p>
           </details>
         </div>
@@ -844,6 +850,7 @@
     var m = /[#&]k=([a-z0-9]{24,64})\b/.exec(h);
     if (m) { if (lee('mi_k') !== m[1]) { guarda('mi_rut', null); guarda('mi_vistos', null); } guarda('mi_k', m[1]); }
     S.k = lee('mi_k'); S.rut = lee('mi_rut');
+    if (S.k && !m) { try { history.replaceState(null, '', location.pathname + location.search + '#k=' + S.k); } catch (e) {} }
     if (S.k && S.rut && rutValido(S.rut)) carga(); else muestraIngreso('');
   }
 
@@ -857,6 +864,22 @@
     if (!rutValido(r)) { var e = $('ing-error'); e.textContent = 'Ese RUT no es válido. Escríbalo completo, con su dígito verificador. Ejemplo: 12.345.678-9'; ver(e, true); $('rut').focus(); return; }
     S.rut = r; $('b-entrar').disabled = true; carga();
   });
+  /* ───────── instalación en el teléfono ─────────
+     Android: el navegador avisa cuando se puede instalar y se ofrece el botón.
+     iPhone: la aplicación instalada no comparte memoria con Safari, así que el ícono debe guardar el enlace personal
+     completo. Sin manifiesto, iOS guarda la dirección que está abierta (con la clave), por eso allí se retira. */
+  var ES_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var INSTALADA = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (ES_IOS) { var mf = $('manifiesto'); if (mf) mf.parentNode.removeChild(mf); }
+  if (INSTALADA) ver($('c-instalar'), false);
+  var avisoInstalar = null;
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); avisoInstalar = ev; ver($('inst-directo'), true); });
+  window.addEventListener('appinstalled', function () { avisoInstalar = null; ver($('c-instalar'), false); });
+  $('b-instalar').addEventListener('click', function () { if (!avisoInstalar) return; avisoInstalar.prompt(); avisoInstalar = null; ver($('inst-directo'), false); });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
   $('b-salir').addEventListener('click', function () { guarda('mi_rut', null); S.rut = null; S.datos = null; $('rut').value = ''; muestraIngreso(''); });
   $('b-actualizar').addEventListener('click', function () { carga(); });
   $('msj-form').addEventListener('submit', envia);
