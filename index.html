@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal de Clientes · Máxima Indemnización</title>
+<meta name="description" content="Portal privado para clientes de Máxima Indemnización: estado de su causa y mensajes con su abogado.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi causa">
+<!-- Solo se permite hablar con Make (datos) y cargar el logo desde el sitio del estudio. Nada más sale de esta página. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://hook.us2.make.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+
+<script>
+  /* ───────── CONFIGURACIÓN DEL PORTAL ─────────
+     consulta / mensaje / asistente: webhooks de los escenarios de Make (asistente = el que responde las dudas con IA;
+     asistenteDemo = el mismo asistente para la demostración, que solo responde con la clave privada del enlace #demo=<clave>)
+       «Portal Clientes · Consulta de causa» y «Portal Clientes · Mensaje al abogado».
+     whatsapp: número del estudio (formato internacional, sin +) para el botón de WhatsApp.
+     logo: imagen del logo (por ahora se carga desde el sitio del estudio; puede ser un archivo local, p. ej. 'logo.png'). */
+  window.PORTAL = {
+    consulta: 'https://hook.us2.make.com/vyivfonc8cyhuhc3yutrvicrn30ooczu',
+    mensaje:  'https://hook.us2.make.com/grqrg83qm2ciwohnvfki8tjk8nldeehs',
+    asistente: 'https://hook.us2.make.com/qq5pnymmddan9djkpcyrpqch1fny3c9s',
+    asistenteDemo: 'https://hook.us2.make.com/kyl8jr7vy7hyqllnis4r2o5q7cb84xs0',
+    whatsapp: '56963287060',
+    estudio:  'Máxima Indemnización',
+    logo:     'img/logo.png'
+  };
+</script>
+
+<style>
+  :root {
+    --fondo: #F6F6F4; --tinta: #16181D; --tinta-2: #3A3D44; --gris: #5F636B; --gris-2: #8A8E96;
+    --linea: #E6E5E1; --borde: #CFCDC7; --suave: #F1F0EC;
+    --acento: #E8861A; --acento-osc: #A85500; --acento-f: #FDF0E0;
+    --verde: #1E6B45; --verde-f: #E6F3EB; --rojo: #A1261F; --rojo-f: #FBEAE8; --ambar: #7A5200; --ambar-f: #FBF1D9;
+    --txt: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.5 var(--txt); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── Barra superior ── */
+  .barra { background: #fff; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--linea);
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px; position: sticky; top: 0; z-index: 20; min-height: 53px; }
+  .barra .logo { height: 36px; width: auto; flex: none; }
+  .marca { font-weight: 700; font-size: 15px; line-height: 1.2; letter-spacing: -.01em; }
+  .marca small { display: block; font-weight: 500; font-size: 12.5px; color: var(--gris); letter-spacing: 0; }
+  .barra .accion { margin-left: auto; background: none; border: 0; color: var(--gris); font-weight: 600; font-size: 14.5px; min-height: 40px; padding: 0 6px; }
+
+  /* ── Botones ── */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 18px;
+    border-radius: 12px; border: 0; font-weight: 600; font-size: 16px; text-decoration: none; text-align: center; }
+  .btn.primario { background: var(--tinta); color: #fff; }
+  .btn.primario:active { background: #2B2E35; }
+  .btn.borde { background: #fff; border: 1px solid var(--borde); color: var(--tinta); }
+  .btn.ancho { width: 100%; }
+  .btn[disabled] { opacity: .55; cursor: default; }
+
+  /* ── Pantallas de ingreso y de carga ── */
+  .centro { min-height: calc(100vh - 53px); min-height: calc(100dvh - 53px); padding: 40px 22px calc(40px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; }
+  .centro > * { width: 100%; max-width: 380px; }
+  .centro .logo-g { width: 104px; height: auto; margin: 8px auto 18px; display: block; }
+  .titular { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-align: center; margin: 0 0 8px; }
+  .bajada { text-align: center; color: var(--gris); margin: 0 0 24px; }
+  .campo label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .campo input { width: 100%; min-height: 52px; border-radius: 12px; border: 1px solid var(--borde); background: #fff;
+    font-size: 20px; font-weight: 600; letter-spacing: .02em; padding: 10px 14px; text-align: center; }
+  .campo input:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px var(--acento-f); }
+  .campo input::placeholder { color: var(--gris-2); font-weight: 500; }
+  .error { background: var(--rojo-f); color: var(--rojo); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 14px 0 0; }
+  .nota { color: var(--gris); font-size: 13px; text-align: center; margin: 22px 0 0; }
+  .centro .btn { margin-top: 14px; }
+  .centro .giro { width: 40px; height: 40px; border: 3px solid var(--linea); border-top-color: var(--acento); border-radius: 50%;
+    margin: 60px auto 18px; animation: gira 0.9s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* ── Portal ── */
+  .cont { padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; }
+  .hola { font-size: 15px; color: var(--gris); margin: 4px 2px 10px; }
+  .tarjeta { background: #fff; border: 1px solid var(--linea); border-radius: var(--r); padding: 16px; margin: 0 0 12px; }
+  .tarjeta h2 { font-size: 13.5px; font-weight: 600; color: var(--gris); line-height: 1.3; margin: 0 0 12px; display: flex; align-items: center; gap: 7px; }
+  .tarjeta h2 .ico { width: 17px; height: 17px; color: var(--gris-2); }
+  .tarjeta p { margin: 0 0 10px; }
+  .tarjeta p:last-child { margin-bottom: 0; }
+  .suave { color: var(--gris); font-size: 14px; }
+  .intro { color: var(--gris); font-size: 15px; margin: -6px 2px 14px; }
+  .titulo-panel { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: 6px 2px 14px; }
+
+  /* Estado de la causa */
+  .etapa-t { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 8px; }
+  .tarjeta .etapa-d { margin: 0; color: var(--tinta-2); }
+
+  /* Etapas del procedimiento (línea vertical) */
+  .tarjeta .proc { font-size: 16px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 2px; }
+  .tarjeta .proc-nota { color: var(--gris); font-size: 14px; margin: 0 0 16px; }
+  .etapas { list-style: none; margin: 0; padding: 0; }
+  .etapas li { position: relative; padding: 0 0 16px 32px; }
+  .etapas li:last-child { padding-bottom: 0; }
+  .etapas li::before { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--borde); background: #fff; }
+  .etapas li::after { content: ""; position: absolute; left: 10px; top: 22px; bottom: -2px; width: 2px; background: var(--linea); }
+  .etapas li:last-child::after { display: none; }
+  .etapas li.hecho::before { border-color: var(--tinta); background: var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .etapas li.hecho::after, .etapas li.pasado::after { background: var(--tinta); }
+  .etapas li.pasado::before { border-color: var(--tinta); }
+  .etapas li.actual::before { border-color: var(--acento); background: var(--acento); box-shadow: 0 0 0 4px var(--acento-f); }
+  .etapas b { font-weight: 600; font-size: 15.5px; line-height: 1.35; color: var(--gris); }
+  .etapas li.actual b { color: var(--tinta); font-weight: 700; }
+  .etapas .aqui { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--acento-osc); background: var(--acento-f); border-radius: 99px; padding: 1px 9px; white-space: nowrap; }
+  .etapas .d { display: block; font-size: 14px; line-height: 1.4; color: var(--gris); margin-top: 1px; }
+
+  /* Audiencia */
+  .aud { display: flex; gap: 14px; align-items: stretch; }
+  .aud-dia { flex: none; width: 64px; background: var(--suave); border-radius: 12px; text-align: center; padding: 8px 4px; line-height: 1.1;
+    display: flex; flex-direction: column; justify-content: center; }
+  .aud-dia b { display: block; font-weight: 700; font-size: 28px; letter-spacing: -.02em; margin: 2px 0; }
+  .aud-dia span { font-size: 12px; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .aud-info { min-width: 0; }
+  .aud-info strong { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+  .aud-info .cuando { margin: 3px 0 0; color: var(--tinta-2); }
+  .aud-info .falta { margin: 3px 0 0; font-weight: 600; color: var(--acento-osc); font-size: 14px; }
+  .insignia { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 11px 12px; margin: 14px 0 0; font-size: 14.5px; }
+  .insignia b { display: block; font-size: 15px; }
+  .insignia.si { background: var(--rojo-f); color: var(--rojo); }
+  .insignia.no { background: var(--verde-f); color: var(--verde); }
+  .insignia.pend { background: var(--ambar-f); color: var(--ambar); }
+  .lugar { display: flex; gap: 8px; margin: 14px 0 0; font-size: 14.5px; color: var(--gris); }
+  .lugar strong { color: var(--tinta); font-weight: 600; }
+  .lugar .ico { color: var(--gris-2); margin-top: 2px; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--borde);
+    background: #fff; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--tinta); }
+  .chip .ico { width: 17px; height: 17px; color: var(--gris); }
+
+  /* Pendientes */
+  .pend { list-style: none; margin: 0; padding: 0; }
+  .pend li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linea); }
+  .pend li:first-child { border-top: 0; padding-top: 0; }
+  .pend .ico { color: var(--ambar); margin-top: 2px; }
+  .pend small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ambar); }
+
+  /* Línea cronológica de novedades */
+  .linea { list-style: none; margin: 0; padding: 0; }
+  .linea li { position: relative; padding: 0 0 20px 26px; }
+  .linea li:last-child { padding-bottom: 0; }
+  .linea li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 3px var(--acento-f); }
+  .linea li::after { content: ""; position: absolute; left: 8px; top: 22px; bottom: 2px; width: 1.5px; background: var(--linea); }
+  .linea li:last-child::after { display: none; }
+  .h-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .h-fecha { font-size: 12.5px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .05em; }
+  .h-tipo { font-size: 11.5px; font-weight: 700; background: var(--acento-f); color: var(--acento-osc); border-radius: 99px; padding: 2px 9px; }
+  .h-txt { margin: 5px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .vacio { text-align: center; color: var(--gris); padding: 14px 6px; }
+
+  /* Datos de la causa */
+  .datos { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14.5px; }
+  .datos dt { color: var(--gris); }
+  .datos dd { margin: 0; overflow-wrap: anywhere; font-weight: 500; }
+
+  /* Mensajes */
+  .hilo { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; }
+  .msj { max-width: 88%; padding: 10px 13px; border-radius: 16px; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
+  .msj.c { align-self: flex-end; background: var(--tinta); color: #fff; border-bottom-right-radius: 5px; }
+  .msj.e, .msj.a { align-self: flex-start; background: var(--suave); color: var(--tinta); border-bottom-left-radius: 5px; }
+  .msj.e { background: var(--acento-f); }
+  .msj.esc { color: var(--gris); font-style: italic; }
+  .msj small { display: block; font-size: 11.5px; opacity: .75; margin-top: 4px; }
+  .msj.e small b, .msj.a small b { font-weight: 700; }
+  .redactar textarea { width: 100%; min-height: 104px; border-radius: 12px; border: 1px solid var(--borde); background: #fff; padding: 12px 14px; resize: vertical; font-size: 16px; line-height: 1.45; }
+  .redactar textarea:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px var(--acento-f); }
+  .redactar .pie > span { white-space: nowrap; }
+  .redactar .pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 2px 10px; font-size: 12.5px; color: var(--gris); }
+  .directo { display: flex; align-items: center; gap: 7px; min-height: 32px; font-size: 13.5px; color: var(--tinta-2); cursor: pointer; }
+  .directo input { width: 18px; height: 18px; margin: 0; accent-color: var(--tinta); }
+  .aviso { border-radius: 12px; padding: 11px 13px; font-size: 14.5px; margin: 0 0 12px; }
+  .aviso.ok { background: var(--verde-f); color: var(--verde); }
+  .aviso.mal { background: var(--rojo-f); color: var(--rojo); }
+  .aviso.demo { background: var(--ambar-f); color: var(--ambar); font-weight: 600; text-align: center; line-height: 1.7; }
+  .aviso.demo a { font-weight: 600; padding: 4px 2px; }
+
+  details summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  details summary .ico { color: var(--gris-2); }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; margin-left: auto; font-size: 22px; font-weight: 400; color: var(--gris); }
+  details[open] summary::after { content: "–"; }
+  details ol { margin: 10px 0 0; padding-left: 22px; }
+  details li { margin-bottom: 4px; }
+
+  .pie-legal { text-align: center; color: var(--gris); font-size: 12.5px; line-height: 1.5; padding: 10px 10px 0; }
+  .pie-legal button { background: none; border: 0; text-decoration: underline; color: var(--gris); padding: 8px; font-size: 13px; }
+
+  /* ── Pestañas inferiores ── */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; display: flex; justify-content: center; border-top: 1px solid var(--linea);
+    padding-bottom: env(safe-area-inset-bottom); z-index: 30; }
+  .tabs button { flex: 1; max-width: 220px; background: none; border: 0; color: var(--gris); padding: 9px 4px 7px; font-weight: 600; font-size: 11.5px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 56px; position: relative; }
+  .tabs button .ico { width: 23px; height: 23px; }
+  .tabs button[aria-selected="true"] { color: var(--tinta); }
+  .tabs button[aria-selected="true"]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--acento); }
+  .tabs .punto { position: absolute; top: 7px; left: calc(50% + 9px); width: 10px; height: 10px; border-radius: 50%; background: #D93025; border: 2px solid #fff; }
+
+  @media (min-width: 700px) { .cont { padding-top: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .centro .giro { animation-duration: 2.5s; } }
+</style>
+</head>
+<body>
+
+<!-- Íconos -->
+<svg style="display:none" aria-hidden="true">
+    <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M10 6h10M10 12h10M10 18h10"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3.500L2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+    <symbol id="i-tel" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.300-4.200A8 8 0 1112 20a8 8 0 01-3.800-1z"/><path d="M9.300 8.800c.3 2.300 1.800 4 4.300 4.800l1.200-1.300"/></symbol>
+    <symbol id="i-recarga" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/></symbol>
+</svg>
+
+<header class="barra">
+  <img class="logo" data-logo alt="" width="42" height="36">
+  <div class="marca">Máxima Indemnización<small>Portal de clientes</small></div>
+  <button class="accion" id="b-salir" type="button" hidden>Salir</button>
+</header>
+
+<main>
+  <!-- Cargando -->
+  <section class="centro" id="v-carga" aria-live="polite">
+    <div class="giro" role="status"><span class="sr">Cargando</span></div>
+    <p class="bajada">Buscando la información de su causa…</p>
+  </section>
+
+  <!-- Ingreso -->
+  <section class="centro" id="v-ingreso" hidden>
+    <img class="logo-g" data-logo alt="Máxima Indemnización" width="180" height="154">
+    <h1 class="titular">Portal de clientes</h1>
+
+    <div id="ing-sin-llave" hidden>
+      <p class="bajada">Para entrar necesita su <strong>enlace personal</strong>. El estudio se lo envía por WhatsApp cuando activa su portal. Ábralo desde ese mensaje.</p>
+      <a class="btn primario ancho" id="b-pedir" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Pedir mi enlace por WhatsApp</a>
+    </div>
+
+    <form id="ing-form" novalidate hidden>
+      <p class="bajada">Vea en qué va su causa y haga sus preguntas. Para proteger su información, confirme su RUT.</p>
+      <div class="campo">
+        <label for="rut">Su RUT</label>
+        <input id="rut" name="rut" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="12.345.678-9" maxlength="12" required>
+      </div>
+      <button class="btn primario ancho" type="submit" id="b-entrar">Entrar</button>
+    </form>
+
+    <p class="error" id="ing-error" role="alert" hidden></p>
+    <p class="nota">Portal privado. La información de su causa es confidencial y solo usted puede verla con su enlace y su RUT.</p>
+  </section>
+
+  <!-- Portal -->
+  <section id="v-portal" hidden>
+    <!-- Mi causa -->
+    <div id="p-causa">
+      <div class="cont">
+        <div class="aviso demo" id="aviso-demo" hidden>Demostración con datos ficticios<br><a href="#demo">Aplicación general</a> · <a href="#demo-monitorio">Monitorio</a> · <a href="#demo-tutela">Tutela</a></div>
+        <p class="hola" id="hola"></p>
+        <div class="tarjeta">
+          <h2><svg class="ico" aria-hidden="true"><use href="#i-balanza"/></svg>Estado de su causa</h2>
+          <h1 class="etapa-t" id="etapa-t"></h1>
+          <p class="etapa-d" id="etapa-d"></p>
+        </div>
+        <div id="c-audiencia"></div>
+        <div id="c-pendientes"></div>
+        <div class="tarjeta" id="c-etapas">
+          <h2><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Etapas de su causa</h2>
+          <p class="proc" id="proc-nombre"></p>
+          <p class="proc-nota" id="proc-nota"></p>
+          <ol class="etapas" id="pasos"></ol>
+        </div>
+        <div id="c-ultima"></div>
+        <div id="c-documentos"></div>
+        <div class="tarjeta">
+          <h2><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Datos de su causa</h2>
+          <dl class="datos" id="datos"></dl>
+        </div>
+        <div class="tarjeta">
+          <details>
+            <summary><svg class="ico" aria-hidden="true"><use href="#i-tel"/></svg>Tener este portal como aplicación en su teléfono</summary>
+            <p class="suave" style="margin-top:10px"><strong>iPhone:</strong></p>
+            <ol class="suave"><li>Abra este enlace en Safari.</li><li>Toque el botón Compartir (el cuadrado con la flecha).</li><li>Elija «Agregar a inicio».</li></ol>
+            <p class="suave" style="margin-top:10px"><strong>Android:</strong></p>
+            <ol class="suave"><li>Abra este enlace en Chrome.</li><li>Toque los tres puntos de arriba a la derecha.</li><li>Elija «Agregar a pantalla principal».</li></ol>
+            <p class="suave">Quedará un ícono en su teléfono y entrará directo a su causa.</p>
+          </details>
+        </div>
+        <div class="pie-legal">
+          <p id="pie-sync"></p>
+          <p>Los textos explican su causa en palabras simples y no reemplazan las resoluciones del tribunal. Información confidencial, destinada solo al titular de la causa.</p>
+          <button type="button" id="b-actualizar">Actualizar ahora</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Novedades -->
+    <div id="p-novedades" hidden>
+      <div class="cont">
+        <h1 class="titulo-panel">Novedades de su causa</h1>
+        <div class="tarjeta"><ol class="linea" id="linea"></ol></div>
+        <p class="pie-legal">Aquí aparecen los avances importantes, explicados en palabras simples. Si algo no queda claro, pregunte en «Preguntas».</p>
+      </div>
+    </div>
+
+    <!-- Preguntas -->
+    <div id="p-mensajes" hidden>
+      <div class="cont">
+        <h1 class="titulo-panel">Pregunte sobre su causa</h1>
+        <p class="intro">Le responde al instante el asistente del estudio, con la información de su causa. Si su duda necesita a su abogado, se la pasamos y él le responde aquí mismo.</p>
+        <p class="aviso demo" id="msj-demo" hidden></p>
+        <div class="tarjeta">
+          <div class="hilo" id="hilo" aria-live="polite"></div>
+          <p class="aviso" id="msj-aviso" role="status" hidden></p>
+          <form class="redactar" id="msj-form" novalidate>
+            <label class="sr" for="msj-texto">Su pregunta</label>
+            <textarea id="msj-texto" maxlength="1500" placeholder="Escriba aquí su pregunta…" required></textarea>
+            <div class="pie"><label class="directo"><input type="checkbox" id="msj-directo"> Prefiero que me responda mi abogado</label><span id="msj-cuenta">0 / 1500</span></div>
+            <button class="btn primario ancho" type="submit" id="b-enviar">Preguntar</button>
+          </form>
+        </div>
+        <div class="tarjeta">
+          <h2><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>¿Es urgente?</h2>
+          <p class="suave">Si tiene una audiencia en las próximas horas o un problema que no puede esperar, escríbanos directo por WhatsApp.</p>
+          <a class="btn borde ancho" id="b-wa" target="_blank" rel="noopener noreferrer" style="margin-top:8px"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Abrir WhatsApp del estudio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Secciones del portal" hidden>
+  <button type="button" role="tab" data-p="causa" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-balanza"/></svg>Mi causa</button>
+  <button type="button" role="tab" data-p="novedades" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Novedades</button>
+  <button type="button" role="tab" data-p="mensajes" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Preguntas<span class="punto" id="punto" hidden></span></button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  var CFG = window.PORTAL;
+  var NS = 'http://www.w3.org/2000/svg';
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+  /* Procedimientos: cada uno tiene sus propias etapas.
+     - monitorio: causas con RIT «M-» (breve; el juez puede resolver sin audiencia).
+     - general:   aplicación general, RIT «O-» (audiencia preparatoria y audiencia de juicio).
+     - tutela:    RIT «T-»; mismas etapas que aplicación general.
+     - x:         todavía no se sabe (aún no hay demanda en el tribunal). */
+  var PASOS_GENERAL = [
+    { t: 'Preparación de la demanda', d: 'Reunimos sus antecedentes y redactamos la demanda.' },
+    { t: 'Demanda en el tribunal', d: 'Se presenta la demanda; el tribunal la revisa, fija la audiencia y notifica al empleador.' },
+    { t: 'Audiencia preparatoria', d: 'Se busca un acuerdo y cada parte ofrece sus pruebas.' },
+    { t: 'Audiencia de juicio', d: 'Se presentan las pruebas: documentos, testigos y declaraciones.' },
+    { t: 'Sentencia', d: 'El juez resuelve la causa.' },
+    { t: 'Pago', d: 'Con la sentencia o un acuerdo, se gestiona el pago.' }
+  ];
+  var PROCS = {
+    monitorio: { k: 'm', nombre: 'Procedimiento monitorio', corto: 'Monitorio', nota: 'Es un procedimiento breve: el juez puede resolver sin audiencia.', pasos: [
+      { t: 'Reclamo en la Inspección del Trabajo', d: 'Antes de demandar se intenta un acuerdo con el empleador.' },
+      { t: 'Demanda en el tribunal', d: 'Se presenta la demanda con los antecedentes del reclamo.' },
+      { t: 'Resolución del juez', d: 'El juez resuelve sin audiencia: puede acoger la demanda, rechazarla o citar a una audiencia.' },
+      { t: 'Audiencia única', d: 'Solo si alguna de las partes reclama de la resolución. En ella se busca un acuerdo, se presentan las pruebas y se dicta la sentencia.', opc: true },
+      { t: 'Pago', d: 'Con la resolución firme, la sentencia o un acuerdo, se gestiona el pago.' }
+    ] },
+    general: { k: 'g', nombre: 'Procedimiento de aplicación general', corto: 'Aplicación general', nota: 'Tiene dos audiencias: una preparatoria y una de juicio.', pasos: PASOS_GENERAL },
+    tutela: { k: 'g', nombre: 'Procedimiento de tutela laboral', corto: 'Tutela laboral', nota: 'Protege sus derechos fundamentales en el trabajo. Tiene dos audiencias: una preparatoria y una de juicio.', pasos: PASOS_GENERAL },
+    x: { k: 'x', nombre: 'Camino de su causa', corto: '', nota: 'Cuando la demanda esté en el tribunal, verá aquí las etapas exactas de su procedimiento.', pasos: [
+      { t: 'Preparación de su caso', d: 'Reunimos sus antecedentes y hacemos las gestiones previas.' },
+      { t: 'Demanda en el tribunal', d: 'Se presenta la demanda y el tribunal la revisa.' },
+      { t: 'Audiencias', d: 'Según el procedimiento, puede haber una o dos audiencias.' },
+      { t: 'Sentencia', d: 'El juez resuelve la causa.' },
+      { t: 'Pago', d: 'Con la sentencia o un acuerdo, se gestiona el pago.' }
+    ] }
+  };
+  var PASO_RECURSO = { t: 'Recurso en la Corte', d: '' };
+
+  /* Etapas: traducen el «Estado Cliente» de Airtable a palabras simples.
+     i = en qué etapa va, según el procedimiento (g = general y tutela, m = monitorio, x = aún sin procedimiento).
+     Un valor con «.5» significa «recurso pendiente después de esa etapa». */
+  var ETAPAS = {
+    'Ingresado':       { i: { g: 0, m: 0, x: 0 }, t: 'Estamos preparando su caso', d: 'Estamos reuniendo sus antecedentes y preparando la demanda. Si falta algún documento, se lo pediremos por aquí o por WhatsApp.' },
+    'Prejudicial':     { i: { g: 0, m: 0, x: 0 }, t: 'Gestiones previas a la demanda', d: 'Antes de demandar estamos haciendo gestiones para reunir antecedentes o resguardar sus derechos. Después viene la presentación de la demanda.' },
+    'Comparendo I.T':  { i: { g: 0, m: 0, x: 0 }, t: 'Reclamo en la Inspección del Trabajo', d: 'Su reclamo está en la Inspección del Trabajo, donde se busca un acuerdo con el empleador. Si no hay acuerdo, el paso siguiente es la demanda ante el tribunal.' },
+    'Monitorio':       { i: { g: 1, m: 1, x: 1 }, t: 'Su demanda está en el tribunal', d: 'Su demanda se tramita en un procedimiento breve, llamado monitorio. El juez la revisa con los antecedentes y puede resolverla de inmediato, sin audiencia, o citar a una audiencia única.' },
+    'Acogida':         { i: { g: 1, m: 2, x: 1 }, t: 'El tribunal acogió su demanda', d: 'El juez aceptó la demanda sin necesidad de audiencia. Ahora se notifica al empleador, que tiene 10 días hábiles para reclamar. Si reclama, habrá una audiencia; si no, la decisión queda firme y pasamos al cobro.' },
+    'Reclamada':       { i: { g: 2, m: 3, x: 2 }, t: 'Hubo reclamo: viene una audiencia', d: 'Una de las partes reclamó de lo resuelto por el juez. El tribunal cita ahora a una audiencia única, donde se busca un acuerdo, se presentan las pruebas y se dicta la sentencia.' },
+    'Preparatoria':    { i: { g: 2, m: 3, x: 2 }, t: 'Esperando la audiencia preparatoria', d: 'Es la primera audiencia. En ella cada parte ofrece sus pruebas y el juez propone un acuerdo. Si no hay acuerdo, se fija la fecha del juicio.' },
+    'Juicio':          { i: { g: 3, m: 3, x: 2 }, t: 'Esperando la audiencia de juicio', d: 'En esta audiencia se presentan las pruebas: documentos, testigos y declaraciones de las partes. Terminado el juicio, el juez dicta la sentencia.' },
+    'Estado de Fallo': { i: { g: 4, m: 3, x: 3 }, t: 'Esperando la sentencia', d: 'La audiencia ya se realizó y el juez está redactando la sentencia. Apenas se dicte, su abogado se comunicará con usted.' },
+    'Recursos':        { i: { g: 4.5, m: 3.5, x: 3.5 }, t: 'Recurso en la Corte', d: 'Una de las partes pidió que un tribunal superior revise lo resuelto. Esta etapa suele tomar algunos meses; le avisaremos de cada avance.' },
+    'Cobranza':        { i: { g: 5, m: 4, x: 4 }, t: 'Etapa de cobro', d: 'Ya existe una sentencia o un acuerdo. Ahora estamos gestionando que el pago se haga efectivo.' },
+    'Terminado':       { i: { g: 6, m: 5, x: 5 }, t: 'Causa terminada', d: 'Su causa está terminada. Gracias por confiar en nosotros. Si le queda alguna duda, escríbanos.' }
+  };
+  var ETAPA_NEUTRA = { i: null, t: 'Su causa está en curso', d: 'Pregunte en «Preguntas» y le contaremos en detalle en qué va su causa.' };
+
+  /* El procedimiento se reconoce por la letra del RIT; si todavía no hay RIT, por el estado o el tipo de audiencia. */
+  function procedimiento(d) {
+    var m = /^\s*([A-Za-z])\s*-/.exec(d.rit || ''), letra = m ? m[1].toUpperCase() : '';
+    if (letra === 'M') return 'monitorio';
+    if (letra === 'T') return 'tutela';
+    if (letra === 'O') return 'general';
+    if (d.estado === 'Monitorio' || d.estado === 'Acogida' || d.estado === 'Reclamada' || d.atipo === 'Única (monitorio)') return 'monitorio';
+    if (d.estado === 'Preparatoria' || d.estado === 'Juicio' || d.atipo === 'Preparatoria' || d.atipo === 'Juicio' || d.atipo === 'Continuación de juicio') return 'general';
+    return 'x';
+  }
+
+  var AUDIENCIAS = {
+    'Preparatoria': 'Audiencia preparatoria', 'Juicio': 'Audiencia de juicio', 'Continuación de juicio': 'Continuación del juicio',
+    'Única (monitorio)': 'Audiencia única', 'Sin determinar': 'Audiencia', 'No es audiencia judicial': 'Citación'
+  };
+  var TIPOS = {
+    'Resolución de trámite': 'Resolución', 'Audiencia': 'Audiencia', 'Escrito presentado': 'Escrito', 'Prueba / Oficio': 'Prueba',
+    'Sentencia': 'Sentencia', 'Avenimiento / Conciliación': 'Acuerdo', 'Pago / Cumplimiento': 'Pago',
+    'Notificación / Emplazamiento': 'Notificación', 'Recurso': 'Recurso', 'Término / Archivo': 'Cierre', 'Otro': 'Novedad'
+  };
+
+  var S = { k: null, rut: null, datos: null, demo: false, cargadoEl: 0, panel: 'causa', pensando: '' };
+
+  /* ───────── utilidades ───────── */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function icono(n, cls) {
+    var s = document.createElementNS(NS, 'svg'); s.setAttribute('class', cls || 'ico'); s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + n); s.appendChild(u); return s;
+  }
+  function vaciar(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function ver(n, si) { n.hidden = !si; }
+
+  var memoria = {};
+  function guarda(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { memoria[k] = v; } }
+  function lee(k) { try { var v = localStorage.getItem(k); return v == null ? (memoria[k] || null) : v; } catch (e) { return memoria[k] || null; } }
+
+  /* RUT */
+  function limpiaRut(v) { return String(v || '').replace(/[^0-9kK]/g, '').toUpperCase(); }
+  function digito(num) { var s = 0, m = 2; for (var i = num.length - 1; i >= 0; i--) { s += (+num.charAt(i)) * m; m = m === 7 ? 2 : m + 1; } var r = 11 - (s % 11); return r === 11 ? '0' : r === 10 ? 'K' : String(r); }
+  function rutValido(r) { return /^[0-9]{7,8}[0-9K]$/.test(r) && digito(r.slice(0, -1)) === r.slice(-1); }
+  function formateaRut(r) { if (r.length < 2) return r; return r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + r.slice(-1); }
+
+  /* Fechas (las de Airtable ya vienen en hora de Chile) */
+  function partes(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso || ''); if (!m) return null; return { a: +m[1], m: +m[2], d: +m[3], h: m[4] != null ? +m[4] : null, mi: m[5] != null ? +m[5] : 0 }; }
+  function dos(n) { return (n < 10 ? '0' : '') + n; }
+  function fechaLarga(iso, conDia) { var p = partes(iso); if (!p) return ''; var s = p.d + ' de ' + MESES[p.m - 1] + ' de ' + p.a; return conDia ? DIAS[new Date(p.a, p.m - 1, p.d).getDay()] + ' ' + s : s; }
+  function diasHasta(p) { var h = new Date(); return Math.round((new Date(p.a, p.m - 1, p.d) - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 86400000); }
+  function nombrePila(n) { var p = String(n || '').trim().split(/\s+/)[0] || ''; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); }
+
+  /* Formato en que llega la ficha desde Airtable (campo «Portal Datos»): clave=valor&clave=valor…,
+     con listas separadas por «;» y columnas por «|», todo codificado. */
+  function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function campos(txt) { var o = {}; String(txt || '').trim().split('&').forEach(function (par) { var i = par.indexOf('='); if (i > 0) o[par.slice(0, i)] = dec(par.slice(i + 1)); }); return o; }
+  function filas(s) { return String(s || '').split(';').filter(function (x) { return x.length > 0; }).map(function (l) { return l.split('|').map(dec); }); }
+  function interpreta(txt) {
+    var c = campos(txt);
+    if (c.ok !== '1') return null;
+    return {
+      nombre: c.nombre || '', estado: c.estado || '', materia: c.materia || '', rit: c.rit || '', caratulado: c.caratulado || '',
+      tribunal: c.tribunal || '', tdir: c.tdir || '', tcom: c.tcom || '', aud: c.aud || '', atipo: c.atipo || '', acomp: c.acomp || '',
+      demanda: c.demanda || '', sync: c.sync || '', docs: c.docs || '',
+      hitos: filas(c.hitos).map(function (a) { return { fecha: a[0] || '', tipo: a[1] || '', texto: a[2] || '' }; }).filter(function (h) { return h.texto; })
+        .sort(function (x, y) { return x.fecha < y.fecha ? 1 : x.fecha > y.fecha ? -1 : 0; }),
+      pend: filas(c.pend).map(function (a) { return { motivo: a[0] || '', texto: a[1] || '' }; }).filter(function (p) { return p.texto; }),
+      msgs: filas(c.msgs).map(function (a) { return { fecha: a[0] || '', de: a[1] === 'E' ? 'E' : a[1] === 'A' ? 'A' : 'C', texto: a[2] || '' }; }).filter(function (m) { return m.texto; })
+    };
+  }
+
+  function pide(url, datos, espera) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = ctl ? setTimeout(function () { ctl.abort(); }, espera || 25000) : 0;
+    return fetch(url, { method: 'POST', body: new URLSearchParams(datos), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.text(); })
+      .then(function (x) { if (t) clearTimeout(t); return x; }, function (e) { if (t) clearTimeout(t); throw e; });
+  }
+
+  function enlaceWa(texto) { return 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(texto); }
+
+  /* ───────── vistas ───────── */
+  function vista(v) {
+    ver($('v-carga'), v === 'carga'); ver($('v-ingreso'), v === 'ingreso'); ver($('v-portal'), v === 'portal');
+    ver($('tabs'), v === 'portal'); ver($('b-salir'), v === 'portal' && !S.demo);
+    window.scrollTo(0, 0);
+  }
+
+  function muestraIngreso(mensaje) {
+    var tieneLlave = !!S.k;
+    ver($('ing-sin-llave'), !tieneLlave); ver($('ing-form'), tieneLlave);
+    var e = $('ing-error'); e.textContent = mensaje || ''; ver(e, !!mensaje);
+    $('b-entrar').disabled = false;
+    vista('ingreso');
+    if (tieneLlave) { try { $('rut').focus(); } catch (x) {} }
+  }
+
+  function panel(p) {
+    S.panel = p;
+    ['causa', 'novedades', 'mensajes'].forEach(function (x) { ver($('p-' + x), x === p); });
+    Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === p ? 'true' : 'false'); });
+    if (p === 'mensajes' && S.datos) { guarda('mi_vistos', String(respuestas(S.datos))); ver($('punto'), false); }
+    window.scrollTo(0, 0);
+  }
+  function respuestas(d) { return d.msgs.filter(function (m) { return m.de === 'E'; }).length; }
+
+  /* ───────── pintar el portal ───────── */
+  function pintaEtapa(d) {
+    var e = ETAPAS[d.estado] || ETAPA_NEUTRA, P = PROCS[procedimiento(d)];
+    $('hola').textContent = 'Hola, ' + (nombrePila(d.nombre) || 'bienvenido');
+    $('etapa-t').textContent = e.t;
+    $('etapa-d').textContent = e.d;
+
+    var ol = $('pasos'); vaciar(ol);
+    ver($('c-etapas'), !!e.i);
+    if (!e.i) return;
+    $('proc-nombre').textContent = P.nombre;
+    $('proc-nota').textContent = P.nota;
+    var pasos = P.pasos.slice(), actual = e.i[P.k];
+    if (actual % 1) { actual = Math.floor(actual) + 1; pasos.splice(actual, 0, PASO_RECURSO); }
+    pasos.forEach(function (p, n) {
+      var clase = n > actual ? 'futuro' : n === actual ? 'actual' : (p.opc && d.estado !== 'Recursos') ? 'pasado' : 'hecho';
+      var li = el('li', clase);
+      li.appendChild(el('b', '', p.t));
+      if (clase === 'actual') { li.setAttribute('aria-current', 'step'); li.appendChild(el('span', 'aqui', 'Usted está aquí')); }
+      else if (clase === 'hecho') li.appendChild(el('span', 'sr', ' (etapa cumplida)'));
+      if (clase !== 'hecho' && p.d) li.appendChild(el('span', 'd', p.d));
+      ol.appendChild(li);
+    });
+  }
+
+  function pintaAudiencia(d) {
+    var c = $('c-audiencia'); vaciar(c);
+    var p = partes(d.aud); if (!p) return;
+    var faltan = diasHasta(p); if (faltan < 0) return;
+    var t = el('div', 'tarjeta');
+    var h = el('h2'); h.appendChild(icono('i-cal')); h.appendChild(document.createTextNode('Próxima audiencia')); t.appendChild(h);
+
+    var fila = el('div', 'aud');
+    var dia = el('div', 'aud-dia'); dia.appendChild(el('span', '', DIAS[new Date(p.a, p.m - 1, p.d).getDay()].slice(0, 3))); dia.appendChild(el('b', '', String(p.d))); dia.appendChild(el('span', '', MESES[p.m - 1].slice(0, 3)));
+    var info = el('div', 'aud-info');
+    info.appendChild(el('strong', '', AUDIENCIAS[d.atipo] || 'Audiencia'));
+    info.appendChild(el('p', 'cuando', fechaLarga(d.aud, true) + (p.h != null ? ', a las ' + dos(p.h) + ':' + dos(p.mi) + ' horas' : '')));
+    info.appendChild(el('p', 'falta', faltan === 0 ? 'Es hoy' : faltan === 1 ? 'Es mañana' : 'Faltan ' + faltan + ' días'));
+    fila.appendChild(dia); fila.appendChild(info); t.appendChild(fila);
+
+    var ins = null;
+    if (d.acomp === 'Debe comparecer') { ins = el('div', 'insignia si'); ins.appendChild(icono('i-alerta')); var a = el('div'); a.appendChild(el('b', '', 'Usted debe asistir')); a.appendChild(document.createTextNode('Su presencia es obligatoria: si falta, puede perjudicar seriamente su causa. Su abogado le dará las indicaciones antes de la audiencia.')); ins.appendChild(a); }
+    else if (d.acomp === 'No debe comparecer') { ins = el('div', 'insignia no'); ins.appendChild(icono('i-ok')); var b = el('div'); b.appendChild(el('b', '', 'No necesita asistir')); b.appendChild(document.createTextNode('Su abogado lo representa en esta audiencia y le contará el resultado.')); ins.appendChild(b); }
+    else if (d.acomp !== 'No aplica') { ins = el('div', 'insignia pend'); ins.appendChild(icono('i-reloj')); var g = el('div'); g.appendChild(el('b', '', 'Le confirmaremos si debe asistir')); g.appendChild(document.createTextNode('Su abogado le avisará con anticipación.')); ins.appendChild(g); }
+    if (ins) t.appendChild(ins);
+
+    if (d.tribunal) {
+      var lugar = el('div', 'lugar'); lugar.appendChild(icono('i-pin'));
+      var dir = [d.tdir, d.tcom].filter(Boolean).join(', ');
+      var tx = el('div'); tx.appendChild(el('strong', '', d.tribunal)); if (dir) { tx.appendChild(el('br')); tx.appendChild(document.createTextNode(dir)); }
+      lugar.appendChild(tx); t.appendChild(lugar);
+    }
+
+    var acc = el('div', 'acciones');
+    if (p.h != null) {
+      var cal = el('a', 'chip'); cal.appendChild(icono('i-cal')); cal.appendChild(document.createTextNode('Agregar a mi calendario'));
+      cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(d, p)); cal.setAttribute('download', 'audiencia.ics');
+      acc.appendChild(cal);
+    }
+    if (d.tribunal && d.tdir && d.acomp === 'Debe comparecer') {
+      var mapa = el('a', 'chip'); mapa.appendChild(icono('i-pin')); mapa.appendChild(document.createTextNode('Cómo llegar'));
+      mapa.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.tribunal + ', ' + d.tdir + ', ' + d.tcom);
+      mapa.target = '_blank'; mapa.rel = 'noopener noreferrer'; acc.appendChild(mapa);
+    }
+    if (acc.firstChild) t.appendChild(acc);
+    c.appendChild(t);
+  }
+
+  function ics(d, p) {
+    var ini = new Date(p.a, p.m - 1, p.d, p.h, p.mi), fin = new Date(ini.getTime() + 3600000);
+    function f(x) { return x.getFullYear() + dos(x.getMonth() + 1) + dos(x.getDate()) + 'T' + dos(x.getHours()) + dos(x.getMinutes()) + '00'; }
+    function esc(s) { return String(s || '').replace(/[\\;,]/g, function (ch) { return '\\' + ch; }).replace(/\r?\n/g, '\\n'); }
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Maxima Indemnizacion//Portal de Clientes//ES', 'BEGIN:VEVENT',
+      'UID:' + f(ini) + '-' + (d.rit || 'causa').replace(/[^A-Za-z0-9-]/g, '') + '@portal',
+      'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(ini), 'DTEND:' + f(fin),
+      'SUMMARY:' + esc((AUDIENCIAS[d.atipo] || 'Audiencia') + (d.rit ? ' · causa ' + d.rit : '')),
+      'LOCATION:' + esc([d.tribunal, d.tdir, d.tcom].filter(Boolean).join(', ')),
+      'DESCRIPTION:' + esc(d.acomp === 'Debe comparecer' ? 'Usted debe asistir. Coordine antes con su abogado.' : 'Audiencia de su causa. Consulte el Portal de Clientes para saber si debe asistir.'),
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  }
+
+  function pintaPendientes(d) {
+    var c = $('c-pendientes'); vaciar(c); if (!d.pend.length) return;
+    var t = el('div', 'tarjeta');
+    var h = el('h2'); h.appendChild(icono('i-alerta')); h.appendChild(document.createTextNode('Lo que necesitamos de usted')); t.appendChild(h);
+    var ul = el('ul', 'pend');
+    d.pend.forEach(function (p) { var li = el('li'); li.appendChild(icono('i-doc')); var x = el('div'); x.appendChild(el('small', '', p.motivo === 'Falta firma' ? 'Falta su firma' : 'Documento pendiente')); x.appendChild(document.createTextNode(p.texto)); li.appendChild(x); ul.appendChild(li); });
+    t.appendChild(ul);
+    t.appendChild(el('p', 'suave', 'Puede enviarlo por WhatsApp o avisarnos en «Preguntas».')).style.marginTop = '12px';
+    c.appendChild(t);
+  }
+
+  function nodoHito(h) {
+    var li = el('li'); var cab = el('div', 'h-cab');
+    cab.appendChild(el('span', 'h-fecha', fechaLarga(h.fecha) || 'Sin fecha'));
+    cab.appendChild(el('span', 'h-tipo', TIPOS[h.tipo] || 'Novedad'));
+    li.appendChild(cab); li.appendChild(el('p', 'h-txt', h.texto)); return li;
+  }
+
+  function pintaNovedades(d) {
+    var u = $('c-ultima'); vaciar(u);
+    var t = el('div', 'tarjeta');
+    var h = el('h2'); h.appendChild(icono('i-lista')); h.appendChild(document.createTextNode('Última novedad')); t.appendChild(h);
+    if (d.hitos.length) {
+      var ol1 = el('ol', 'linea'); ol1.appendChild(nodoHito(d.hitos[0])); t.appendChild(ol1);
+      if (d.hitos.length > 1) { var b = el('button', 'btn borde ancho', 'Ver las ' + d.hitos.length + ' novedades'); b.type = 'button'; b.style.marginTop = '16px'; b.addEventListener('click', function () { panel('novedades'); }); t.appendChild(b); }
+    } else {
+      t.appendChild(el('p', 'suave', 'Todavía no hay novedades publicadas. Apenas el tribunal resuelva algo importante, lo verá aquí explicado en palabras simples.'));
+    }
+    u.appendChild(t);
+
+    var ol = $('linea'); vaciar(ol);
+    if (!d.hitos.length) { var v = el('li', 'vacio', 'Todavía no hay novedades publicadas.'); v.style.paddingLeft = '0'; ol.appendChild(v); ol.className = ''; }
+    else { ol.className = 'linea'; d.hitos.forEach(function (x) { ol.appendChild(nodoHito(x)); }); }
+  }
+
+  function pintaDocumentos(d) {
+    var c = $('c-documentos'); vaciar(c);
+    if (!/^https:\/\/(drive|docs)\.google\.com\//.test(d.docs)) return;
+    var t = el('div', 'tarjeta');
+    var h = el('h2'); h.appendChild(icono('i-carpeta')); h.appendChild(document.createTextNode('Sus documentos')); t.appendChild(h);
+    t.appendChild(el('p', 'suave', 'Copias de los documentos de su causa que el estudio compartió con usted.'));
+    var a = el('a', 'btn borde ancho'); a.appendChild(icono('i-carpeta')); a.appendChild(document.createTextNode('Abrir mis documentos'));
+    a.href = d.docs; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.marginTop = '8px'; t.appendChild(a);
+    c.appendChild(t);
+  }
+
+  function pintaDatos(d) {
+    var dl = $('datos'); vaciar(dl);
+    [['Causa', d.rit], ['Carátula', d.caratulado], ['Tribunal', d.tribunal], ['Materia', d.materia], ['Procedimiento', PROCS[procedimiento(d)].corto], ['Demanda', d.demanda ? 'Presentada el ' + fechaLarga(d.demanda) : '']]
+      .forEach(function (f) { if (!f[1]) return; dl.appendChild(el('dt', '', f[0])); dl.appendChild(el('dd', '', f[1])); });
+    if (!dl.firstChild) { dl.appendChild(el('dt', '', 'Causa')); dl.appendChild(el('dd', '', 'Aún sin número de causa en el tribunal.')); }
+    $('pie-sync').textContent = d.sync ? 'Información revisada el ' + fechaLarga(d.sync) + '.' : '';
+  }
+
+  function horaMensaje(iso) { var p = partes(iso); if (!p) return ''; return p.d + ' de ' + MESES[p.m - 1] + (p.h != null ? ', ' + dos(p.h) + ':' + dos(p.mi) : ''); }
+  function pintaMensajes(d) {
+    var h = $('hilo'); vaciar(h);
+    if (!d.msgs.length && !S.pensando) { h.appendChild(el('p', 'vacio', '¿Tiene una duda sobre su causa? Escríbala aquí: el asistente le responde al instante y, si hace falta, se la pasa a su abogado.')); }
+    d.msgs.forEach(function (m) {
+      var b = el('div', 'msj ' + (m.de === 'E' ? 'e' : m.de === 'A' ? 'a' : 'c'), m.texto);
+      var s = el('small'); if (m.de !== 'C') { s.appendChild(el('b', '', m.de === 'E' ? 'Su abogado' : 'Asistente del estudio')); s.appendChild(document.createTextNode(' · ')); }
+      s.appendChild(document.createTextNode(horaMensaje(m.fecha))); b.appendChild(s); h.appendChild(b);
+    });
+    if (S.pensando) h.appendChild(el('div', 'msj a esc', S.pensando));
+    var vistos = +(lee('mi_vistos') || 0), hay = respuestas(d);
+    if (S.panel === 'mensajes') { guarda('mi_vistos', String(hay)); ver($('punto'), false); } else ver($('punto'), hay > vistos);
+  }
+
+  function pinta(d) {
+    S.datos = d; S.cargadoEl = Date.now();
+    ver($('aviso-demo'), S.demo);
+    var nd = $('msj-demo'); nd.textContent = S.demoClave ? 'Demostración: aquí responde el asistente real, sobre esta causa ficticia. Nada se guarda ni se envía a su abogado.' : 'Demostración: aquí el asistente no está conectado.'; ver(nd, S.demo);
+    pintaEtapa(d); pintaAudiencia(d); pintaPendientes(d); pintaNovedades(d); pintaDocumentos(d); pintaDatos(d); pintaMensajes(d);
+    $('b-wa').href = enlaceWa('Hola, soy cliente del estudio y les escribo desde el Portal de Clientes.');
+  }
+
+  /* ───────── cargar y enviar ───────── */
+  function carga(silencioso) {
+    if (S.demo) { pinta(demo()); vista('portal'); panel(S.panel); return; }
+    if (!silencioso) vista('carga');
+    pide(CFG.consulta, { k: S.k, rut: S.rut }).then(function (txt) {
+      var d = interpreta(txt);
+      if (!d) {
+        if (silencioso) return;
+        guarda('mi_rut', null); S.rut = null;
+        muestraIngreso('No encontramos una causa activa con ese RUT y este enlace. Revise que el RUT esté bien escrito. Si el problema sigue, escríbanos por WhatsApp.');
+        return;
+      }
+      guarda('mi_rut', S.rut);
+      pinta(d);
+      if (!silencioso) { vista('portal'); panel('causa'); }
+    }).catch(function () {
+      if (silencioso) return;
+      muestraIngreso('No pudimos conectarnos. Revise su conexión a internet e intente de nuevo.');
+      if (S.rut) $('rut').value = formateaRut(S.rut);
+    });
+  }
+
+  function avisoMensaje(tipo, texto) { var a = $('msj-aviso'); a.className = 'aviso ' + tipo; a.textContent = texto; ver(a, !!texto); }
+
+  function ahoraIso() { var a = new Date(); return a.getFullYear() + '-' + dos(a.getMonth() + 1) + '-' + dos(a.getDate()) + 'T' + dos(a.getHours()) + ':' + dos(a.getMinutes()); }
+  function etiquetaBoton() { $('b-enviar').textContent = $('msj-directo').checked ? 'Enviar a mi abogado' : 'Preguntar'; }
+
+  /* El cliente pregunta. Primero responde el asistente (Make + Claude, con la ficha publicada de la causa);
+     si el asistente deriva, no está disponible o el cliente lo pide, la consulta va al abogado. */
+  function envia(ev) {
+    ev.preventDefault();
+    var ta = $('msj-texto'), texto = ta.value.trim(), boton = $('b-enviar'), directo = $('msj-directo').checked;
+    if (S.pensando) return;
+    if (!texto) { ta.focus(); return; }
+    avisoMensaje('', '');
+    S.datos.msgs.push({ fecha: ahoraIso(), de: 'C', texto: texto });
+    S.pensando = directo ? 'Enviando a su abogado…' : 'Escribiendo…';
+    ta.value = ''; $('msj-cuenta').textContent = '0 / 1500'; boton.disabled = true;
+    pintaMensajes(S.datos);
+
+    function termina(respuesta, aviso, tipo) {
+      S.pensando = ''; boton.disabled = false;
+      if (respuesta) S.datos.msgs.push({ fecha: ahoraIso(), de: 'A', texto: respuesta });
+      pintaMensajes(S.datos);
+      avisoMensaje(tipo || 'ok', aviso || '');
+    }
+    function falla(aviso) {
+      S.datos.msgs.pop();
+      ta.value = texto; $('msj-cuenta').textContent = texto.length + ' / 1500';
+      termina('', typeof aviso === 'string' ? aviso : 'No pudimos enviar su consulta. Revise su conexión e intente de nuevo, o escríbanos por WhatsApp.', 'mal');
+    }
+    function lee2(txt) { var corte = txt.indexOf('\n'); return { cab: campos(corte < 0 ? txt : txt.slice(0, corte)), cuerpo: corte < 0 ? '' : txt.slice(corte + 1).trim() }; }
+    function alAbogado(porFalla) {
+      pide(CFG.mensaje, { k: S.k, rut: S.rut, texto: texto }).then(function (txt) {
+        if (campos(txt).ok !== '1') { falla(); return; }
+        if (porFalla) termina('En este momento no puedo responderle de forma automática, así que le envié su consulta a su abogado. Él le responderá aquí mismo.', '');
+        else termina('', 'Su consulta fue enviada a su abogado. Le responderá aquí mismo.');
+      }).catch(falla);
+    }
+
+    if (S.demo) {
+      /* Demostración: responde el asistente real sobre la causa ficticia. Nada se guarda ni llega al abogado. */
+      if (directo) { setTimeout(function () { termina('', 'Demostración: en una causa real, esta consulta le llegaría directo a su abogado.'); }, 400); return; }
+      if (!S.demoClave) { setTimeout(function () { falla('En esta demostración el asistente no está conectado.'); }, 300); return; }
+      pide(CFG.asistenteDemo, { demo: S.demoClave, ficha: fichaDemo(S.datos), texto: texto }, 60000).then(function (txt) {
+        var r = lee2(txt);
+        if (r.cab.ok !== '1' || !r.cuerpo) { falla('El asistente no respondió. Intente de nuevo en un momento.'); return; }
+        termina(r.cuerpo, r.cab.d === '1' ? 'En una causa real, esta consulta también le llegaría a su abogado.' : '');
+      }).catch(function () { falla('El asistente no respondió. Intente de nuevo en un momento.'); });
+      return;
+    }
+    if (directo) { alAbogado(false); return; }
+    pide(CFG.asistente, { k: S.k, rut: S.rut, texto: texto }, 60000).then(function (txt) {
+      var r = lee2(txt);
+      if (r.cab.ok !== '1' || !r.cuerpo) { alAbogado(true); return; }
+      termina(r.cuerpo, r.cab.d === '1' ? 'Su consulta quedó enviada a su abogado.' : '');
+    }).catch(function () { alAbogado(true); });
+  }
+
+  /* Ficha de la causa ficticia, con el mismo contenido que la ficha real que lee el asistente. */
+  function fichaDemo(d) {
+    var p = partes(d.aud), L = ['(Causa ficticia de demostración)', 'Cliente: ' + d.nombre, 'Etapa actual: ' + d.estado, 'Materia: ' + d.materia, 'RIT: ' + d.rit, 'Carátula: ' + d.caratulado,
+      'Tribunal: ' + d.tribunal + ' (' + d.tdir + ', ' + d.tcom + ')', 'Demanda presentada: ' + fechaLarga(d.demanda),
+      'Audiencia registrada: ' + (p ? fechaLarga(d.aud, true) + ', a las ' + dos(p.h) + ':' + dos(p.mi) + ' horas' : '(no hay audiencia con fecha registrada)')];
+    if (p) { L.push('Tipo de audiencia: ' + d.atipo); L.push('Asistencia del cliente: ' + d.acomp); }
+    L.push('', 'NOVEDADES (de la más reciente a la más antigua):');
+    d.hitos.forEach(function (x) { L.push('- ' + fechaLarga(x.fecha) + ' [' + x.tipo + ']: ' + x.texto); });
+    L.push('', 'PENDIENTES DEL CLIENTE:');
+    if (d.pend.length) d.pend.forEach(function (x) { L.push('- ' + x.texto); }); else L.push('(nada pendiente)');
+    L.push('', 'CONVERSACIÓN ANTERIOR EN EL PORTAL:');
+    var prev = d.msgs.slice(0, -1);
+    if (prev.length) prev.forEach(function (m) { L.push(horaMensaje(m.fecha) + ' ' + (m.de === 'E' ? 'ABOGADO' : m.de === 'A' ? 'ASISTENTE' : 'CLIENTE') + ': ' + m.texto); }); else L.push('(sin mensajes anteriores)');
+    return L.join('\n').slice(0, 4800);
+  }
+
+  /* ───────── demostración (datos ficticios) ───────── */
+  function demo() {
+    function mas(dias, h) { var x = new Date(); x.setDate(x.getDate() + dias); return x.getFullYear() + '-' + dos(x.getMonth() + 1) + '-' + dos(x.getDate()) + (h ? 'T' + h : ''); }
+    var base = { nombre: 'MARÍA JOSÉ EJEMPLO', materia: 'Laboral', caratulado: 'EJEMPLO/COMERCIAL DEMO SPA', tribunal: 'Juzgado de Letras del Trabajo de Chillán',
+      tdir: 'Av. Ejemplo 123', tcom: 'Chillán', sync: mas(0), docs: '', pend: [], aud: '', atipo: '', acomp: '' };
+    function con(extra) { for (var k in extra) base[k] = extra[k]; return base; }
+
+    if (S.demoTipo === 'monitorio') return con({
+      estado: 'Acogida', rit: 'M-123-2026', demanda: mas(-20),
+      hitos: [
+        { fecha: mas(-2), tipo: 'Resolución de trámite', texto: 'Buenas noticias: el juez acogió su demanda sin necesidad de audiencia. Ahora se notifica a la empresa, que tiene 10 días hábiles para reclamar.' },
+        { fecha: mas(-20), tipo: 'Escrito presentado', texto: 'Presentamos su demanda en el tribunal, junto con el acta de la Inspección del Trabajo.' },
+        { fecha: mas(-34), tipo: 'Otro', texto: 'Se realizó el comparendo en la Inspección del Trabajo. La empresa no ofreció pagar, así que el paso siguiente es la demanda.' }
+      ],
+      msgs: [
+        { fecha: mas(-1, '16:05'), de: 'C', texto: 'Hola, ¿cuándo me pagarían?' },
+        { fecha: mas(-1, '16:05'), de: 'A', texto: 'Esa consulta necesita la mirada de su abogado, así que se la pasé. Él le responderá aquí mismo, en el portal.' },
+        { fecha: mas(-1, '17:20'), de: 'E', texto: 'Hola, María José. Primero hay que esperar los 10 días hábiles que tiene la empresa para reclamar. Si no reclama, pasamos de inmediato al cobro y le avisamos.' }
+      ]
+    });
+
+    if (S.demoTipo === 'tutela') return con({
+      estado: 'Juicio', rit: 'T-45-2026', demanda: mas(-95), aud: mas(9, '10:00'), atipo: 'Juicio', acomp: 'Debe comparecer',
+      hitos: [
+        { fecha: mas(-25), tipo: 'Audiencia', texto: 'Se realizó la audiencia preparatoria. No hubo acuerdo, así que el tribunal fijó la audiencia de juicio. A esa audiencia usted sí debe asistir.' },
+        { fecha: mas(-80), tipo: 'Notificación / Emplazamiento', texto: 'El tribunal notificó la demanda a la empresa.' },
+        { fecha: mas(-95), tipo: 'Escrito presentado', texto: 'Presentamos su demanda de tutela por vulneración de derechos fundamentales.' }
+      ],
+      pend: [{ motivo: 'Falta documento', texto: 'Los nombres y teléfonos de sus dos testigos.' }],
+      msgs: []
+    });
+
+    return con({
+      estado: 'Preparatoria', rit: 'O-123-2026', demanda: mas(-48), aud: mas(16, '09:30'), atipo: 'Preparatoria', acomp: 'No debe comparecer',
+      hitos: [
+        { fecha: mas(-3), tipo: 'Escrito presentado', texto: 'La empresa contestó la demanda. Era lo esperado: ahora ambas partes llegamos a la audiencia con nuestras pruebas. Usted no tiene que hacer nada por ahora.' },
+        { fecha: mas(-30), tipo: 'Audiencia', texto: 'Buenas noticias: el tribunal aceptó la demanda y fijó la primera audiencia. Usted no necesita asistir: va solo el abogado.' },
+        { fecha: mas(-41), tipo: 'Notificación / Emplazamiento', texto: 'El tribunal notificó la demanda a la empresa. Desde ahora corre el plazo para que conteste.' },
+        { fecha: mas(-48), tipo: 'Escrito presentado', texto: 'Presentamos su demanda en el tribunal. El siguiente paso es que el juez la revise y fije la fecha de audiencia.' }
+      ],
+      pend: [{ motivo: 'Falta documento', texto: 'Sus tres últimas liquidaciones de sueldo.' }],
+      msgs: [
+        { fecha: mas(-2, '10:12'), de: 'C', texto: 'Buenos días, ¿tengo que ir a la audiencia?' },
+        { fecha: mas(-2, '10:12'), de: 'A', texto: 'Buenos días. No es necesario: a la audiencia preparatoria va solo su abogado. Apenas termine, verá el resultado en «Novedades».' }
+      ]
+    });
+  }
+
+  /* ───────── inicio ───────── */
+  function inicia() {
+    var h = location.hash || '';
+    var dm = /^#demo(?:-(monitorio|tutela))?(?:=([a-z0-9]{24,64}))?$/i.exec(h); S.demo = !!dm; S.demoTipo = dm && dm[1] ? dm[1].toLowerCase() : '';
+    if (S.demo) { if (dm[2]) guarda('mi_demo', dm[2].toLowerCase()); S.demoClave = lee('mi_demo') || ''; carga(); return; }
+    var m = /[#&]k=([a-z0-9]{24,64})\b/.exec(h);
+    if (m) { if (lee('mi_k') !== m[1]) { guarda('mi_rut', null); guarda('mi_vistos', null); } guarda('mi_k', m[1]); }
+    S.k = lee('mi_k'); S.rut = lee('mi_rut');
+    if (S.k && S.rut && rutValido(S.rut)) carga(); else muestraIngreso('');
+  }
+
+  $('b-pedir').href = enlaceWa('Hola, soy cliente del estudio y quiero mi enlace al Portal de Clientes.');
+  Array.prototype.forEach.call(document.querySelectorAll('img[data-logo]'), function (i) { i.addEventListener('error', function () { i.hidden = true; }); i.src = CFG.logo; });
+
+  $('rut').addEventListener('input', function () { var r = limpiaRut(this.value).slice(0, 9); this.value = formateaRut(r); ver($('ing-error'), false); });
+  $('ing-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var r = limpiaRut($('rut').value);
+    if (!rutValido(r)) { var e = $('ing-error'); e.textContent = 'Ese RUT no es válido. Escríbalo completo, con su dígito verificador. Ejemplo: 12.345.678-9'; ver(e, true); $('rut').focus(); return; }
+    S.rut = r; $('b-entrar').disabled = true; carga();
+  });
+  $('b-salir').addEventListener('click', function () { guarda('mi_rut', null); S.rut = null; S.datos = null; $('rut').value = ''; muestraIngreso(''); });
+  $('b-actualizar').addEventListener('click', function () { carga(); });
+  $('msj-form').addEventListener('submit', envia);
+  $('msj-directo').addEventListener('change', etiquetaBoton);
+  $('msj-texto').addEventListener('input', function () { $('msj-cuenta').textContent = this.value.length + ' / 1500'; });
+  Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { panel(b.getAttribute('data-p')); }); });
+  window.addEventListener('hashchange', inicia);
+  /* Al volver a la aplicación después de un rato, trae las novedades sin molestar. */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.datos && !S.demo && Date.now() - S.cargadoEl > 15 * 60000) carga(true); });
+
+  inicia();
+})();
+</script>
+</body>
+</html>
