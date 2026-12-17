@@ -204,6 +204,32 @@
   details ol { margin: 10px 0 0; padding-left: 22px; }
   details li { margin-bottom: 4px; }
 
+  /* ── Instalar en el teléfono ── */
+  .fila-inst { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--linea); border-radius: var(--r);
+    padding: 12px 14px; margin: 0 0 12px; font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--tinta); min-height: 52px; }
+  .fila-inst .ico { color: var(--acento-osc); }
+  .fila-inst span { flex: 1; }
+  .fila-inst small { font-weight: 600; font-size: 13.5px; color: var(--gris); white-space: nowrap; text-decoration: underline; }
+  .hoja-fondo { position: fixed; inset: 0; z-index: 60; background: rgba(22, 24, 29, .45); display: flex; align-items: flex-end; justify-content: center; }
+  .hoja { background: #fff; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0;
+    padding: 20px 18px calc(14px + env(safe-area-inset-bottom)); }
+  .hoja:focus { outline: none; }
+  .hoja h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 4px; }
+  .hoja .suave { margin: 0 0 14px; }
+  .hoja .btn { margin: 0 0 10px; }
+  .pasos-inst { list-style: none; margin: 0 0 14px; padding: 0; counter-reset: paso; }
+  .pasos-inst li { counter-increment: paso; display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--linea); }
+  .pasos-inst li:first-child { border-top: 0; }
+  .pasos-inst li::before { content: counter(paso); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tinta); color: #fff;
+    font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .pasos-inst .ico { display: inline-block; vertical-align: -4px; width: 19px; height: 19px; margin: 0 1px; }
+  .pasos-inst small { display: block; color: var(--gris); font-size: 13.5px; margin-top: 2px; }
+  .hoja .dir { display: block; background: var(--suave); border-radius: 10px; padding: 11px 12px; font-weight: 600; word-break: break-all; margin: 0 0 14px;
+    -webkit-user-select: all; user-select: all; }
+  .hoja .enlaces { display: flex; flex-wrap: wrap; gap: 0 18px; justify-content: center; }
+  .hoja .enlaces button { background: none; border: 0; text-decoration: underline; color: var(--gris); font-size: 14px; padding: 8px 2px; min-height: 40px; }
+  @media (min-width: 700px) { .hoja-fondo { align-items: center; } .hoja { border-radius: 18px; } }
+
   .pie-legal { text-align: center; color: var(--gris); font-size: 12.5px; line-height: 1.5; padding: 10px 10px 0; }
   .pie-legal button { background: none; border: 0; text-decoration: underline; color: var(--gris); padding: 8px; font-size: 13px; }
 
@@ -238,6 +264,9 @@
     <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
     <symbol id="i-tel" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></symbol>
     <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.300-4.200A8 8 0 1112 20a8 8 0 01-3.800-1z"/><path d="M9.300 8.800c.3 2.300 1.800 4 4.300 4.800l1.200-1.300"/></symbol>
+    <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M8.500 10H6v10.500h12V10h-2.500M12 14.500V3M8.500 6.500L12 3l3.500 3.500"/></symbol>
+    <symbol id="i-agregar" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+    <symbol id="i-puntos-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
     <symbol id="i-recarga" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/></symbol>
 </svg>
 
@@ -284,6 +313,7 @@
       <div class="cont">
         <div class="aviso demo" id="aviso-demo" hidden>Demostración con datos ficticios<br><a href="#demo">Aplicación general</a> · <a href="#demo-monitorio">Monitorio</a> · <a href="#demo-tutela">Tutela</a></div>
         <p class="hola" id="hola"></p>
+        <button type="button" class="fila-inst" id="b-inst-arriba" hidden><svg class="ico" aria-hidden="true"><use href="#i-tel"/></svg><span>Instale este portal en su celular</span><small>Ver cómo</small></button>
         <div class="tarjeta">
           <h2><svg class="ico" aria-hidden="true"><use href="#i-balanza"/></svg>Estado de su causa</h2>
           <h1 class="etapa-t" id="etapa-t"></h1>
@@ -303,21 +333,7 @@
           <h2><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Datos de su causa</h2>
           <dl class="datos" id="datos"></dl>
         </div>
-        <div class="tarjeta" id="c-instalar">
-          <details>
-            <summary><svg class="ico" aria-hidden="true"><use href="#i-tel"/></svg>Tener este portal como aplicación en su teléfono</summary>
-            <div id="inst-directo" hidden>
-              <p class="suave" style="margin-top:10px">Este teléfono permite instalarlo ahora mismo:</p>
-              <button type="button" class="btn borde ancho" id="b-instalar">Instalar en este teléfono</button>
-              <p class="suave" style="margin-top:14px">Si prefiere hacerlo a mano:</p>
-            </div>
-            <p class="suave" style="margin-top:10px"><strong>iPhone:</strong></p>
-            <ol class="suave"><li>Abra este enlace en Safari.</li><li>Toque el botón Compartir (el cuadrado con la flecha).</li><li>Elija «Agregar a inicio».</li></ol>
-            <p class="suave" style="margin-top:10px"><strong>Android:</strong></p>
-            <ol class="suave"><li>Abra este enlace en Chrome.</li><li>Toque los tres puntos de arriba a la derecha.</li><li>Elija «Instalar aplicación» o «Agregar a pantalla principal».</li></ol>
-            <p class="suave">Quedará un ícono en su teléfono y entrará directo a su causa.</p>
-          </details>
-        </div>
+        <button type="button" class="fila-inst" id="b-inst-abajo"><svg class="ico" aria-hidden="true"><use href="#i-tel"/></svg><span>Tener este portal como aplicación en su teléfono</span><small>Ver cómo</small></button>
         <div class="pie-legal">
           <p id="pie-sync"></p>
           <p>Los textos explican su causa en palabras simples y no reemplazan las resoluciones del tribunal. Información confidencial, destinada solo al titular de la causa.</p>
@@ -360,6 +376,17 @@
     </div>
   </section>
 </main>
+
+<!-- Instalar en el teléfono: pasos según el aparato -->
+<div class="hoja-fondo" id="hoja-inst" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-inst-t" tabindex="-1">
+    <h2 id="hoja-inst-t"></h2>
+    <p class="suave" id="hoja-inst-b"></p>
+    <div id="hoja-inst-cuerpo"></div>
+    <button type="button" class="btn borde ancho" id="b-hoja-cerrar">Cerrar</button>
+    <div class="enlaces"><button type="button" id="b-hoja-otro"></button><button type="button" id="b-hoja-no">No mostrar más este aviso</button></div>
+  </div>
+</div>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones del portal" hidden>
   <button type="button" role="tab" data-p="causa" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-balanza"/></svg>Mi causa</button>
@@ -845,8 +872,10 @@
   /* ───────── inicio ───────── */
   function inicia() {
     var h = location.hash || '';
+    /* La aplicación instalada en Android abre sin el enlace. Si lo último que se vio fue la demostración, vuelve a ella. */
+    if (!h && INSTALADA && !lee('mi_k') && lee('mi_demo_modo')) { h = lee('mi_demo_modo'); try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} }
     var dm = /^#demo(?:-(monitorio|tutela))?(?:=([a-z0-9]{24,64}))?$/i.exec(h); S.demo = !!dm; S.demoTipo = dm && dm[1] ? dm[1].toLowerCase() : '';
-    if (S.demo) { if (dm[2]) guarda('mi_demo', dm[2].toLowerCase()); S.demoClave = lee('mi_demo') || ''; carga(); return; }
+    if (S.demo) { guarda('mi_demo_modo', '#demo' + (S.demoTipo ? '-' + S.demoTipo : '')); if (dm[2]) guarda('mi_demo', dm[2].toLowerCase()); S.demoClave = lee('mi_demo') || ''; carga(); return; }
     var m = /[#&]k=([a-z0-9]{24,64})\b/.exec(h);
     if (m) { if (lee('mi_k') !== m[1]) { guarda('mi_rut', null); guarda('mi_vistos', null); } guarda('mi_k', m[1]); }
     S.k = lee('mi_k'); S.rut = lee('mi_rut');
@@ -865,17 +894,80 @@
     S.rut = r; $('b-entrar').disabled = true; carga();
   });
   /* ───────── instalación en el teléfono ─────────
-     Android: el navegador avisa cuando se puede instalar y se ofrece el botón.
+     Dos entradas (arriba y al final de «Mi causa») abren una hoja con los pasos del aparato que se está usando.
+     Android: si el navegador ya lo permite, la hoja ofrece el botón que instala de inmediato.
      iPhone: la aplicación instalada no comparte memoria con Safari, así que el ícono debe guardar el enlace personal
      completo. Sin manifiesto, iOS guarda la dirección que está abierta (con la clave), por eso allí se retira. */
-  var ES_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var UA = navigator.userAgent || '';
+  var ES_ANDROID = /Android/i.test(UA);
+  var ES_IOS = !ES_ANDROID && (/iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  var PLAT = ES_IOS ? 'ios' : ES_ANDROID ? 'android' : 'pc';
   var INSTALADA = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (ES_IOS) { var mf = $('manifiesto'); if (mf) mf.parentNode.removeChild(mf); }
-  if (INSTALADA) ver($('c-instalar'), false);
-  var avisoInstalar = null;
-  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); avisoInstalar = ev; ver($('inst-directo'), true); });
-  window.addEventListener('appinstalled', function () { avisoInstalar = null; ver($('c-instalar'), false); });
-  $('b-instalar').addEventListener('click', function () { if (!avisoInstalar) return; avisoInstalar.prompt(); avisoInstalar = null; ver($('inst-directo'), false); });
+  var avisoInstalar = null, hojaVista = PLAT, hojaVuelve = null;
+
+  function pintaEntradas() { ver($('b-inst-arriba'), !INSTALADA && !lee('mi_inst_no')); ver($('b-inst-abajo'), !INSTALADA); }
+  function paso(partes, nota) {
+    var li = el('li'), d = el('div');
+    partes.forEach(function (x) { if (x.charAt(0) === '#') d.appendChild(icono(x.slice(1))); else d.appendChild(document.createTextNode(x)); });
+    if (nota) d.appendChild(el('small', '', nota));
+    li.appendChild(d); return li;
+  }
+  function instalaYa() { if (!avisoInstalar) return; var a = avisoInstalar; avisoInstalar = null; try { a.prompt(); } catch (e) {} pintaHoja(); }
+  function pintaHoja() {
+    var c = $('hoja-inst-cuerpo'), v = hojaVista, ol = el('ol', 'pasos-inst'), t, b;
+    vaciar(c);
+    if (v === 'ios') {
+      t = 'Instalar en su iPhone'; b = 'Se hace desde Safari, en cuatro toques. Quedará el ícono del estudio en su pantalla de inicio.';
+      ol.appendChild(paso(['Abra esta página en Safari.'], 'Si se abrió dentro de otra aplicación, busque la opción «Abrir en Safari».'));
+      ol.appendChild(paso(['Toque el botón Compartir ', '#i-compartir', '.'], 'Está en la barra de abajo o de arriba. Si no lo ve, toque primero los tres puntos «···».'));
+      ol.appendChild(paso(['Baje en la lista y elija «Agregar a inicio» ', '#i-agregar', '.']));
+      ol.appendChild(paso(['Toque «Agregar».'], 'La primera vez, la aplicación le pedirá su RUT.'));
+      c.appendChild(ol);
+    } else if (v === 'android') {
+      t = 'Instalar en su teléfono'; b = 'Quedará el ícono del estudio en su teléfono y entrará directo a su causa.';
+      if (avisoInstalar && PLAT !== 'ios') {
+        var bi = el('button', 'btn primario ancho', 'Instalar ahora'); bi.type = 'button'; bi.id = 'b-instalar'; bi.addEventListener('click', instalaYa);
+        c.appendChild(bi); c.appendChild(el('p', 'suave', 'Si el botón no hace nada, siga estos pasos:'));
+      }
+      ol.appendChild(paso(['Abra esta página en Chrome.'], 'Si se abrió dentro de otra aplicación, busque la opción «Abrir en Chrome».'));
+      ol.appendChild(paso(['Toque los tres puntos ', '#i-puntos-v', ' de arriba a la derecha.']));
+      ol.appendChild(paso(['Elija «Instalar aplicación» o «Agregar a pantalla principal».']));
+      ol.appendChild(paso(['Confirme con «Instalar».']));
+      c.appendChild(ol);
+    } else {
+      t = 'Se instala desde el celular';
+      if (S.demo) {
+        b = 'Escriba esta dirección en el navegador de su teléfono (Safari en iPhone, Chrome en Android) y toque ahí «Instale este portal en su celular».';
+        c.appendChild(el('span', 'dir', location.host + location.pathname + (lee('mi_demo_modo') || '#demo')));
+      } else {
+        b = 'Abra en su teléfono el enlace personal que el estudio le envió por WhatsApp y toque ahí «Instale este portal en su celular».';
+      }
+    }
+    $('hoja-inst-t').textContent = t; $('hoja-inst-b').textContent = b;
+    $('b-hoja-otro').textContent = v === 'ios' ? 'Mi teléfono es Android' : v === 'android' ? 'Mi teléfono es iPhone' : 'Ver los pasos';
+    ver($('b-hoja-no'), !lee('mi_inst_no'));
+  }
+  function abreHoja(desde) { hojaVista = PLAT; hojaVuelve = desde || null; pintaHoja(); ver($('hoja-inst'), true); document.body.style.overflow = 'hidden'; $('hoja-inst').firstElementChild.focus(); }
+  function cierraHoja() { if ($('hoja-inst').hidden) return; ver($('hoja-inst'), false); document.body.style.overflow = ''; if (hojaVuelve && !hojaVuelve.hidden) { try { hojaVuelve.focus(); } catch (e) {} } }
+
+  $('b-inst-arriba').addEventListener('click', function () { abreHoja(this); });
+  $('b-inst-abajo').addEventListener('click', function () { abreHoja(this); });
+  $('b-hoja-cerrar').addEventListener('click', cierraHoja);
+  $('b-hoja-otro').addEventListener('click', function () { hojaVista = hojaVista === 'ios' ? 'android' : 'ios'; pintaHoja(); });
+  $('b-hoja-no').addEventListener('click', function () { guarda('mi_inst_no', '1'); pintaEntradas(); cierraHoja(); });
+  $('hoja-inst').addEventListener('click', function (ev) { if (ev.target === this) cierraHoja(); });
+  $('hoja-inst').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { cierraHoja(); return; }
+    if (ev.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(this.querySelectorAll('button'), function (x) { return !x.hidden; });
+    var i = f.indexOf(document.activeElement);
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+  });
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); avisoInstalar = ev; if (!$('hoja-inst').hidden) pintaHoja(); });
+  window.addEventListener('appinstalled', function () { avisoInstalar = null; INSTALADA = true; pintaEntradas(); cierraHoja(); });
+  pintaEntradas();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
