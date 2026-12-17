@@ -902,6 +902,10 @@
   var ES_ANDROID = /Android/i.test(UA);
   var ES_IOS = !ES_ANDROID && (/iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   var PLAT = ES_IOS ? 'ios' : ES_ANDROID ? 'android' : 'pc';
+  /* Página abierta dentro de otra aplicación (Instagram, Facebook…): ahí no existe la opción de instalar. Solo entonces
+     se pide pasar al navegador; no se nombra ninguno, porque sirve el que la persona use. */
+  var EN_OTRA_APP = ES_IOS ? !/Safari\//.test(UA) : ES_ANDROID && /; wv\)/.test(UA);
+  var OTRA_APP_NOTA = 'Ahora la está viendo dentro de otra aplicación. Busque la opción «Abrir en el navegador» y siga desde ahí.';
   var INSTALADA = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (ES_IOS) { var mf = $('manifiesto'); if (mf) mf.parentNode.removeChild(mf); }
   var avisoInstalar = null, hojaVista = PLAT, hojaVuelve = null;
@@ -918,9 +922,9 @@
     var c = $('hoja-inst-cuerpo'), v = hojaVista, ol = el('ol', 'pasos-inst'), t, b;
     vaciar(c);
     if (v === 'ios') {
-      t = 'Instalar en su iPhone'; b = 'Se hace desde Safari, en cuatro toques. Quedará el ícono del estudio en su pantalla de inicio.';
-      ol.appendChild(paso(['Abra esta página en Safari.'], 'Si se abrió dentro de otra aplicación, busque la opción «Abrir en Safari».'));
-      ol.appendChild(paso(['Toque el botón Compartir ', '#i-compartir', '.'], 'Está en la barra de abajo o de arriba. Si no lo ve, toque primero los tres puntos «···».'));
+      t = 'Instalar en su iPhone'; b = 'Se hace desde su navegador, en pocos toques. Quedará el ícono del estudio en su pantalla de inicio.';
+      if (EN_OTRA_APP) ol.appendChild(paso(['Abra esta página en su navegador.'], OTRA_APP_NOTA));
+      ol.appendChild(paso(['Toque el botón Compartir ', '#i-compartir', '.'], 'Está junto a la dirección de la página, arriba o abajo. Si no lo ve, toque primero los tres puntos «···».'));
       ol.appendChild(paso(['Baje en la lista y elija «Agregar a inicio» ', '#i-agregar', '.']));
       ol.appendChild(paso(['Toque «Agregar».'], 'La primera vez, la aplicación le pedirá su RUT.'));
       c.appendChild(ol);
@@ -930,15 +934,15 @@
         var bi = el('button', 'btn primario ancho', 'Instalar ahora'); bi.type = 'button'; bi.id = 'b-instalar'; bi.addEventListener('click', instalaYa);
         c.appendChild(bi); c.appendChild(el('p', 'suave', 'Si el botón no hace nada, siga estos pasos:'));
       }
-      ol.appendChild(paso(['Abra esta página en Chrome.'], 'Si se abrió dentro de otra aplicación, busque la opción «Abrir en Chrome».'));
-      ol.appendChild(paso(['Toque los tres puntos ', '#i-puntos-v', ' de arriba a la derecha.']));
+      if (EN_OTRA_APP) ol.appendChild(paso(['Abra esta página en su navegador.'], OTRA_APP_NOTA));
+      ol.appendChild(paso(['Toque el menú de su navegador ', '#i-puntos-v', '.'], 'Suelen ser tres puntos o tres rayas, arriba o abajo de la pantalla.'));
       ol.appendChild(paso(['Elija «Instalar aplicación» o «Agregar a pantalla principal».']));
       ol.appendChild(paso(['Confirme con «Instalar».']));
       c.appendChild(ol);
     } else {
       t = 'Se instala desde el celular';
       if (S.demo) {
-        b = 'Escriba esta dirección en el navegador de su teléfono (Safari en iPhone, Chrome en Android) y toque ahí «Instale este portal en su celular».';
+        b = 'Escriba esta dirección en el navegador de su teléfono y toque ahí «Instale este portal en su celular».';
         c.appendChild(el('span', 'dir', location.host + location.pathname + (lee('mi_demo_modo') || '#demo')));
       } else {
         b = 'Abra en su teléfono el enlace personal que el estudio le envió por WhatsApp y toque ahí «Instale este portal en su celular».';
