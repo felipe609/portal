@@ -17,7 +17,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://hook.us2.make.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/logo.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest" id="manifiesto">
+<!-- El manifiesto de instalación NO va aquí: lo agrega el script, y solo fuera de iPhone (ver «instalación en el teléfono»). -->
 
 <script>
   /* ───────── CONFIGURACIÓN DEL PORTAL ─────────
@@ -86,6 +86,9 @@
     font-size: 20px; font-weight: 600; letter-spacing: .02em; padding: 10px 14px; text-align: center; }
   .campo input:focus { border-color: var(--tinta); outline: none; box-shadow: 0 0 0 3px var(--acento-f); }
   .campo input::placeholder { color: var(--gris-2); font-weight: 500; }
+  #ing-pega { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--linea); }
+  #ing-pega .campo { margin-bottom: 0; }
+  #ing-pega input { font-size: 15px; font-weight: 500; letter-spacing: 0; text-align: left; }
   .error { background: var(--rojo-f); color: var(--rojo); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 14px 0 0; }
   .nota { color: var(--gris); font-size: 13px; text-align: center; margin: 22px 0 0; }
   .centro .btn { margin-top: 14px; }
@@ -291,6 +294,13 @@
     <div id="ing-sin-llave" hidden>
       <p class="bajada">Para entrar necesita su <strong>enlace personal</strong>. El estudio se lo envía por WhatsApp cuando activa su portal. Ábralo desde ese mensaje.</p>
       <a class="btn primario ancho" id="b-pedir" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Pedir mi enlace por WhatsApp</a>
+      <form id="ing-pega" novalidate>
+        <div class="campo">
+          <label for="pega">¿Ya tiene su enlace? Péguelo aquí</label>
+          <input id="pega" name="pega" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enlace que le envió el estudio">
+        </div>
+        <button class="btn borde ancho" type="submit">Entrar con mi enlace</button>
+      </form>
     </div>
 
     <form id="ing-form" novalidate hidden>
@@ -886,6 +896,19 @@
   $('b-pedir').href = enlaceWa('Hola, soy cliente del estudio y quiero mi enlace al Portal de Clientes.');
   Array.prototype.forEach.call(document.querySelectorAll('img[data-logo]'), function (i) { i.addEventListener('error', function () { i.hidden = true; }); i.src = CFG.logo; });
 
+  /* Respaldo: si la aplicación abre sin el enlace (por ejemplo, un ícono que no lo guardó), el cliente lo pega una vez. */
+  $('pega').addEventListener('input', function () { ver($('ing-error'), false); });
+  $('ing-pega').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var t = String($('pega').value || '').trim();
+    var mk = /[#&?]k=([a-z0-9]{24,64})(?![a-z0-9])/i.exec(t) || /^([a-z0-9]{24,64})$/i.exec(t);
+    var md = /#demo(?:-(?:monitorio|tutela))?(?:=[a-z0-9]{24,64})?$/i.exec(t);
+    if (!mk && !md) { var e = $('ing-error'); e.textContent = 'Ese no parece ser su enlace. Cópielo completo desde el mensaje de WhatsApp del estudio y péguelo aquí.'; ver(e, true); return; }
+    $('pega').value = '';
+    var nuevo = mk ? '#k=' + mk[1].toLowerCase() : md[0].toLowerCase();
+    if (location.hash === nuevo) inicia(); else location.hash = nuevo;
+  });
+
   $('rut').addEventListener('input', function () { var r = limpiaRut(this.value).slice(0, 9); this.value = formateaRut(r); ver($('ing-error'), false); });
   $('ing-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -907,7 +930,10 @@
   var EN_OTRA_APP = ES_IOS ? !/Safari\//.test(UA) : ES_ANDROID && /; wv\)/.test(UA);
   var OTRA_APP_NOTA = 'Ahora la está viendo dentro de otra aplicación. Busque la opción «Abrir en el navegador» y siga desde ahí.';
   var INSTALADA = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (ES_IOS) { var mf = $('manifiesto'); if (mf) mf.parentNode.removeChild(mf); }
+  /* El manifiesto fija la dirección de inicio en «./», sin la clave. En Android no importa (la aplicación comparte la
+     memoria del navegador). En iPhone sí: al agregar a inicio, el sistema vuelve a leer la página tal como viene del
+     servidor, así que el manifiesto no puede estar en el HTML; se agrega aquí y solo fuera de iPhone. */
+  if (!ES_IOS) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = 'manifest.webmanifest'; mf.id = 'manifiesto'; document.head.appendChild(mf); }
   var avisoInstalar = null, hojaVista = PLAT, hojaVuelve = null;
 
   function pintaEntradas() { ver($('b-inst-arriba'), !INSTALADA && !lee('mi_inst_no')); ver($('b-inst-abajo'), !INSTALADA); }
