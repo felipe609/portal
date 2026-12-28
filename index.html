@@ -467,7 +467,10 @@
   /* En el monitorio el juez puede citar directamente a la audiencia única, sin resolver antes.
      Si la causa sigue en «Monitorio» y ya tiene esa audiencia fijada, la etapa es la audiencia. */
   var ETAPA_MONITORIO_CITADA = { i: { g: 1, m: 3, x: 1 }, t: 'El tribunal citó a una audiencia única', d: 'Su demanda se tramita en un procedimiento breve, llamado monitorio. El juez citó a las partes a una audiencia única: en ella se busca un acuerdo, se presentan las pruebas y se dicta la sentencia. La fecha y si usted debe asistir aparecen en «Próxima audiencia».' };
+  /* «Ingresado» se usa antes y después de presentar la demanda. Si la causa ya tiene RIT, la demanda está en el tribunal. */
+  var ETAPA_PRESENTADA = { i: { g: 1, m: 1, x: 1 }, t: 'Su demanda ya está en el tribunal', d: 'Presentamos su demanda y ya tiene número de causa en el tribunal. En «Novedades» le contamos cada paso.' };
   function etapaDe(d) {
+    if (d.estado === 'Ingresado' && d.rit) return ETAPA_PRESENTADA;
     if (d.estado === 'Monitorio' && d.atipo === 'Única (monitorio)' && procedimiento(d) === 'monitorio') {
       var p = partes(d.aud);
       if (p && diasHasta(p) >= 0) return ETAPA_MONITORIO_CITADA;
